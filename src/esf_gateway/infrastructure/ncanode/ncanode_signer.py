@@ -1,5 +1,7 @@
 import httpx
 
+from esf_gateway.domain.errors.signing_error import SigningError
+
 
 class NcanodeSigner:
     def __init__(
@@ -51,5 +53,8 @@ class NcanodeSigner:
         raise NcanodeResponseError(message if isinstance(message, str) else str(body))
 
 
-class NcanodeResponseError(Exception):
+# NcanodeResponseError — конкретная причина SigningError (нераспознанный/ошибочный
+# ответ NCANode). Наследование от доменного SigningError даёт единую трансляцию в
+# gRPC INTERNAL без отдельной обработки в transport-слое.
+class NcanodeResponseError(SigningError):
     pass
