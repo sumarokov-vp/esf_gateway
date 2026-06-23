@@ -10,12 +10,21 @@ services:
     environment:
       ESF_GATEWAY_ESF_ENVIRONMENT: prod
       ESF_GATEWAY_NCANODE_BASE_URL: http://ncanode:14579
-    # Только loopback хоста — наружу не торчит. Внутрисетевой доступ из других
-    # сервисов идёт по имени gateway:50051 без публикации порта.
+    # Только loopback хоста — наружу не торчит (для отладки на самом сервере).
+    # Бот ходит на gateway по DNS-имени внутри общей сети smartist_net (см. ниже),
+    # без публикации gRPC-порта в мир.
     ports:
       - "127.0.0.1:50051:50051"
     depends_on:
       - ncanode
+    networks:
+      # default — внутренняя сеть стека (gateway ↔ ncanode).
+      default: {}
+      # smartist_net — общая внешняя сеть с контейнером бота. Алиас esf_gateway —
+      # стабильное DNS-имя, по которому бот обращается: esf_gateway:50051.
+      smartist_net:
+        aliases:
+          - esf_gateway
     healthcheck:
       # grpc_health_probe встроен в runtime-образ (см. docker/Dockerfile),
       # проверяет стандартный сервис grpc.health.v1.Health на порту gRPC.
@@ -36,9 +45,11 @@ services:
     #   - /opt/esf_gateway/keys:/keys:ro
     restart: unless-stopped
 
-# TODO (задача 015): связка с контейнером бота через внешнюю docker-сеть.
-# Когда сеть будет финализирована, объявить её здесь, например:
-# networks:
-#   default:
-#     name: smartist_net
-#     external: true
+networks:
+  # Внутренняя сеть стека gateway (gateway ↔ ncanode). Имя/драйвер по умолчанию.
+  default:
+  # Общая внешняя сеть для связки с smartist_bot. Создаётся один раз на хосте:
+  #   docker network create smartist_net
+  # К ней подключается и стек бота (правка в его репозитории — вне рамок esf_gateway).
+  smartist_net:
+    external: true

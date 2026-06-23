@@ -35,6 +35,16 @@ def main() -> None:
         print(f"[gen_proto] ОШИБКА: protoc завершился с кодом {ret}", file=sys.stderr)
         sys.exit(ret)
 
+    # Сгенерированный grpc-код использует grpc.experimental (динамический атрибут),
+    # на котором pyright даёт ложные reportAttributeAccessIssue. Файлы не редактируются
+    # вручную и лежат в .gitignore — подавляем проверку типов прямо в них, не трогая
+    # настройки pyright в pyproject (см. todo 019).
+    type_ignore_header = "# type: ignore\n"
+    for grpc_file in sorted((OUT_PATH / "esf_gateway" / "v1").glob("*_pb2_grpc.py")):
+        content = grpc_file.read_text(encoding="utf-8")
+        if not content.startswith(type_ignore_header):
+            grpc_file.write_text(type_ignore_header + content, encoding="utf-8")
+
     print("[gen_proto] Успешно. Сгенерированные файлы:")
     for f in sorted((OUT_PATH / "esf_gateway" / "v1").glob("*_pb2*")):
         print(f"  {f.relative_to(ROOT)}")
