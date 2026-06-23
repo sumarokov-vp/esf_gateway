@@ -40,10 +40,10 @@ services:
     image: malikzh/ncanode
     expose:
       - "14579"
-    # TODO (блокер №2): смонтировать каталог/секрет с приватным ключом ЭЦП (.p12/.pfx).
-    # Реальный ключ в образ НЕ зашивается — монтируется с хоста. Путь — плейсхолдер.
-    # volumes:
-    #   - /opt/esf_gateway/keys:/keys:ro
+    # Ключ ЭЦП в NCANode НЕ монтируется: сервис stateless, gateway передаёт ключ
+    # (base64 p12 + пароль) в теле каждого запроса /xml/sign. Секреты приходят
+    # gateway'ю из .env (ESF_GATEWAY_NCANODE_KEY_B64/_PASSWORD), а .env генерируется
+    # из pass при деплое (см. deploy_prod.sh). На диск сервера .p12 не кладётся.
     restart: unless-stopped
 
 networks:
