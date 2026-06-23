@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<?xml-stylesheet type='text/xsl' href='wsdl-viewer.xsl'?>
+<wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="awp" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns1="http://schemas.xmlsoap.org/soap/http" name="AwpXsdService" targetNamespace="awp">
+    <wsdl:types>
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="awp" attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="awp">
+            <xs:complexType name="AwpXsdRequest">
+                <xs:sequence>
+                    <xs:element name="version" type="tns:awpVersion">
+                        <xs:annotation>
+                            <xs:documentation>Версия акта выплненных работ в формате AwpV + номер версии (AwpV1)</xs:documentation>
+                        </xs:annotation>
+                    </xs:element>
+                </xs:sequence>
+            </xs:complexType>
+            <xs:complexType name="AwpXsdResponse">
+                <xs:sequence>
+                    <xs:element name="xsdList">
+                        <xs:complexType>
+                            <xs:sequence>
+                                <xs:element maxOccurs="unbounded" name="xsd" type="xs:string">
+                                    <xs:annotation>
+                                        <xs:documentation>XSD List</xs:documentation>
+                                    </xs:annotation>
+                                </xs:element>
+                            </xs:sequence>
+                        </xs:complexType>
+                    </xs:element>
+                </xs:sequence>
+            </xs:complexType>
+            <xs:simpleType name="awpVersion">
+                <xs:restriction base="xs:string">
+                    <xs:enumeration value="AwpV1"/>
+                </xs:restriction>
+            </xs:simpleType>
+            <xs:element name="queryAwpXsdRequest" nillable="true" type="tns:AwpXsdRequest"/>
+            <xs:element name="queryAwpXsdResponse" nillable="true" type="tns:AwpXsdResponse"/>
+        </xs:schema>
+    </wsdl:types>
+    <wsdl:message name="queryAwpXsd">
+        <wsdl:part element="tns:queryAwpXsdRequest" name="queryAwpXsdRequest">
+    </wsdl:part>
+    </wsdl:message>
+    <wsdl:message name="queryAwpXsdResponse">
+        <wsdl:part element="tns:queryAwpXsdResponse" name="queryAwpXsdResponse">
+    </wsdl:part>
+    </wsdl:message>
+    <wsdl:portType name="AwpXsdService">
+        <wsdl:documentation>Сервис генерации XSD</wsdl:documentation>
+        <wsdl:operation name="queryAwpXsd">
+            <wsdl:documentation>Получить XSD для UForm</wsdl:documentation>
+            <wsdl:input message="tns:queryAwpXsd" name="queryAwpXsd">
+    </wsdl:input>
+            <wsdl:output message="tns:queryAwpXsdResponse" name="queryAwpXsdResponse">
+    </wsdl:output>
+        </wsdl:operation>
+    </wsdl:portType>
+    <wsdl:binding name="AwpXsdServiceSoapBinding" type="tns:AwpXsdService">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <wsdl:operation name="queryAwpXsd">
+            <soap:operation soapAction="" style="document"/>
+            <wsdl:input name="queryAwpXsd">
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output name="queryAwpXsdResponse">
+                <soap:body use="literal"/>
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+    <wsdl:service name="AwpXsdService">
+        <wsdl:port binding="tns:AwpXsdServiceSoapBinding" name="AwpXsdServicePort">
+            <soap:address location="https://esf.gov.kz:8443/esf-web/ws/api1/AwpXsdService"/>
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>

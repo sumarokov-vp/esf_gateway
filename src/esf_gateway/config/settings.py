@@ -39,7 +39,9 @@ class Settings(BaseSettings):
         if self.esf_base_url is None:
             self.esf_base_url = _ESF_BASE_URL_BY_ENVIRONMENT[self.esf_environment]
         if self.esf_wsdl_url is None:
-            self.esf_wsdl_url = f"{self.esf_base_url}/eitc-iro-ws/services/SignedDocumentSender?wsdl"
+            # WSDL АВР подтверждён по публичному SDK/контуру (см. docs/esf-sdk/README.md):
+            # /esf-web/ws/api1/AwpWebService?wsdl
+            self.esf_wsdl_url = f"{self.esf_base_url}/esf-web/ws/api1/AwpWebService?wsdl"
         return self
 
     @model_validator(mode="after")
