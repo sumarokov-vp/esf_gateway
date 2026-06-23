@@ -71,8 +71,8 @@ class EsfSoapClient:
 
     @property
     def _session_client(self) -> SoapEndpoint:
-        # WSDL SessionService в репозитории нет — клиент строится по live-URL
-        # (docs/esf-sdk/README.md). В тестах SessionService мокается.
+        # Клиент строится по live-URL (docs/esf-sdk/README.md); офлайн-копия WSDL
+        # лежит в docs/esf-sdk/SessionService.wsdl для референса. В тестах мокается.
         endpoint = self._cached_session_client
         if endpoint is None:
             endpoint = zeep.Client(

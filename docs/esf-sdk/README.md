@@ -17,13 +17,23 @@
 
 Скопированы в репозиторий (для офлайн-работы):
 - `AwpWebService.wsdl` — транспортный контракт (SOAP-операции, конверт).
+- `SessionService.wsdl` — контракт сервиса сессий (`createSession`/`closeSession` и др.).
 - `xsd/AwpV1.xsd` — схема **тела** акта (`awpBody`), нужна для реального маппера (todo 016).
+
+> **Провенанс WSDL (выверено 23.06.2026, todo 028).** `AwpWebService.wsdl` и
+> `SessionService.wsdl` выгружены **с живого тест-контура** `test3.esf.kgd.gov.kz`
+> (он отдаёт WSDL без ключа). Это сделано намеренно: WSDL из публичного SDK-архива
+> `sdk-10-08-23.zip` оказался **старее** и не содержал ряда операций, реально
+> присутствующих на контуре (`queryAwp`, `queryAwpErrorById`). Версия в репозитории
+> теперь совпадает с контуром. Рантайм всё равно строит клиента по live-URL
+> (`{base_url}/esf-web/ws/api1/...?wsdl`, см. `config/settings.py`); файлы в репозитории —
+> офлайн-референс для интроспекции/тестов.
 
 PDF-документацию в репозиторий не кладём (вес); качается по ссылке выше.
 
 ## Транспорт: SOAP-операции AwpWebService
 
-Имена операций (порт binding):
+Полный список операций (порт binding), подтверждён по `AwpWebService.wsdl` с контура:
 
 | Операция | Назначение |
 |---|---|
@@ -31,7 +41,7 @@ PDF-документацию в репозиторий не кладём (вес
 | `queryViewAwp` | «прочитать» акт (обязательно перед сменой статуса) |
 | `queryAwpStatusById` | статус акта по id |
 | `changeStatus` | сменить статус (подтвердить/отклонить/отозвать) |
-| `queryAwpErrorById` | ошибки валидации акта (для маппинга ошибок, todo 018) |
+| `queryAwpErrorById` | ошибки валидации акта по id (доп. источник ошибок, см. ниже) |
 | `queryAwp` / `queryAwpById` / `queryUpdate` / `queryDeleteAwp` / `queryAwpHistoryById` | выборки/история |
 
 ### Конверт отправки (`AwpUploadInfo`)
@@ -59,8 +69,12 @@ AwpActionInfo(
 
 ### Ошибки валидации (`AwpUploadResult` / `AwpError`)
 
-Результат регистрации содержит `errorList/error` (тип `Error`); по id —
-`queryAwpErrorById` → `AwpError(awpId, errors/error)`. Это вход для todo 018.
+Два источника ошибок валидации (оба подтверждены по WSDL):
+1. **Синхронно** — ответ `uploadAwp` (`AwpUploadResult.errorList/error`, тип `Error`).
+   Это основной вход для todo 018, реализовано в `EsfSoapClient._parse_upload_response`.
+2. **По id** — операция `queryAwpErrorById` → `AwpError(awpId, errors/error)`. Доступна
+   на контуре (есть в WSDL), пока **не используется** в коде — может понадобиться для
+   отложенной/асинхронной валидации (см. todo 030).
 
 ## Тело акта (`AwpV1.xsd`) — ключевые сущности
 
@@ -100,6 +114,10 @@ AwpActionInfo(
 | `createSession` | `CreateSessionRequest` → `CreateSessionResponse{sessionId}` |
 | `closeSession` | `CloseSessionRequest{sessionId}` → `CloseSessionResponse` |
 | `currentSessionStatus` | `{sessionId}` → `{status}` |
+
+Полный список операций в `SessionService.wsdl` шире (помимо перечисленных используемых):
+`createSessionSigned`, `closeSessionByCredentials`, `closeSessionBySignedCredentials`,
+`currentUser`, `currentUserProfiles` — для текущей интеграции не нужны.
 
 `CreateSessionRequest`:
 - `tin` (String, **обяз.**) — БИН предприятия, от имени которого действует пользователь;
