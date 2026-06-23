@@ -1,0 +1,41 @@
+from typing import Literal
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_ESF_BASE_URL_BY_ENVIRONMENT: dict[str, str] = {
+    "test": "https://test3.esf.kgd.gov.kz:8443",
+    "prod": "https://esf.gov.kz:8443",
+}
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_prefix="ESF_GATEWAY_",
+        extra="ignore",
+    )
+
+    esf_environment: Literal["test", "prod"] = "test"
+    esf_base_url: str | None = None
+    esf_wsdl_url: str | None = None
+    esf_timeout_seconds: float = 30
+    esf_poll_interval_seconds: float = 3
+    esf_poll_timeout_seconds: float = 120
+
+    ncanode_base_url: str = "http://ncanode:14579"
+    ncanode_timeout_seconds: float = 30
+
+    grpc_host: str = "0.0.0.0"
+    grpc_port: int = 50051
+    grpc_max_workers: int = 10
+
+    esf_use_fakes: bool = False
+
+    @model_validator(mode="after")
+    def _resolve_urls(self) -> "Settings":
+        if self.esf_base_url is None:
+            self.esf_base_url = _ESF_BASE_URL_BY_ENVIRONMENT[self.esf_environment]
+        if self.esf_wsdl_url is None:
+            self.esf_wsdl_url = f"{self.esf_base_url}/eitc-iro-ws/services/SignedDocumentSender?wsdl"
+        return self
