@@ -49,19 +49,31 @@ def _to_root() -> etree._Element:
     return etree.fromstring(xml.encode("utf-8"))
 
 
+def _find(parent: etree._Element, path: str) -> etree._Element:
+    """Найти обязательный дочерний элемент, сузив тип Element | None -> Element."""
+    el = parent.find(path)
+    assert el is not None, f"элемент {path!r} не найден"
+    return el
+
+
+def _text(parent: etree._Element, path: str) -> str | None:
+    return _find(parent, path).text
+
+
 def test_root_in_awp_namespace_children_unqualified() -> None:
     root = _to_root()
 
     assert root.tag == f"{{{_AWP_NAMESPACE}}}awp"
     for child in root:
-        assert child.tag == etree.QName(child.tag).localname
-        assert "{" not in child.tag
+        tag = str(child.tag)
+        assert tag == etree.QName(tag).localname
+        assert "{" not in tag
 
 
 def test_top_level_element_order() -> None:
     root = _to_root()
 
-    top_tags = [child.tag for child in root]
+    top_tags = [str(child.tag) for child in root]
     assert top_tags == [
         "date",
         "number",
@@ -76,46 +88,45 @@ def test_top_level_element_order() -> None:
 def test_dates_formatted_dd_mm_yyyy() -> None:
     root = _to_root()
 
-    assert root.find("date").text == "23.06.2026"
-    assert root.find("performedDate").text == "20.06.2026"
+    assert _text(root, "date") == "23.06.2026"
+    assert _text(root, "performedDate") == "20.06.2026"
 
 
 def test_contract_flag_and_number() -> None:
-    contract = _to_root().find("contract")
+    contract = _find(_to_root(), "contract")
 
-    assert [c.tag for c in contract] == ["isContract", "number"]
-    assert contract.find("isContract").text == "true"
-    assert contract.find("number").text == "DOG-2026-001"
+    assert [str(c.tag) for c in contract] == ["isContract", "number"]
+    assert _text(contract, "isContract") == "true"
+    assert _text(contract, "number") == "DOG-2026-001"
 
 
 def test_recipient_required_fields() -> None:
-    recipient = _to_root().find("recipients/recipient")
+    recipient = _find(_to_root(), "recipients/recipient")
 
-    assert recipient.find("name").text == "ТОО Заказчик"
-    assert recipient.find("nonResident").text == "false"
-    assert recipient.find("tin").text == "222222222222"
+    assert _text(recipient, "name") == "ТОО Заказчик"
+    assert _text(recipient, "nonResident") == "false"
+    assert _text(recipient, "tin") == "222222222222"
     assert recipient.find("bankDetails") is None
 
 
 def test_sender_bank_details() -> None:
-    sender = _to_root().find("senders/sender")
-    bank_details = sender.find("bankDetails")
+    sender = _find(_to_root(), "senders/sender")
+    bank_details = _find(sender, "bankDetails")
 
-    assert bank_details is not None
-    assert bank_details.find("bank").text == "АО Банк"
-    assert bank_details.find("bik").text == "BANKKZKX"
-    assert bank_details.find("iik").text == "KZ000000000000000001"
+    assert _text(bank_details, "bank") == "АО Банк"
+    assert _text(bank_details, "bik") == "BANKKZKX"
+    assert _text(bank_details, "iik") == "KZ000000000000000001"
     assert sender.find("certificateNum") is None
 
 
 def test_works_performed_totals_equal_sum_of_lines() -> None:
-    works_performed = _to_root().find("worksPerformed")
+    works_performed = _find(_to_root(), "worksPerformed")
 
-    assert works_performed.find("currencyCode").text == "KZT"
-    assert works_performed.find("totalNdsAmount").text == "0"
-    assert works_performed.find("totalSumWithoutTax").text == "250000.10"
-    assert works_performed.find("totalSumWithTax").text == "250000.10"
-    assert works_performed.find("totalTurnoverSize").text == "250000.10"
+    assert _text(works_performed, "currencyCode") == "KZT"
+    assert _text(works_performed, "totalNdsAmount") == "0"
+    assert _text(works_performed, "totalSumWithoutTax") == "250000.10"
+    assert _text(works_performed, "totalSumWithTax") == "250000.10"
+    assert _text(works_performed, "totalTurnoverSize") == "250000.10"
 
 
 def test_work_line_non_vat_and_no_float_artifacts() -> None:
@@ -123,16 +134,16 @@ def test_work_line_non_vat_and_no_float_artifacts() -> None:
 
     assert len(works) == 2
     first = works[0]
-    assert first.find("measureUnitCode").text == "796"
-    assert first.find("name").text == "Монтажные работы"
-    assert first.find("ndsRate").text == "0"
-    assert first.find("ndsAmount").text == "0"
-    assert first.find("quantity").text == "2"
-    assert first.find("sumWithoutTax").text == "200000.00"
-    assert first.find("sumWithTax").text == "200000.00"
-    assert first.find("turnoverSize").text == "200000.00"
-    assert first.find("unitPriceWithoutTax").text == "100000.00"
+    assert _text(first, "measureUnitCode") == "796"
+    assert _text(first, "name") == "Монтажные работы"
+    assert _text(first, "ndsRate") == "0"
+    assert _text(first, "ndsAmount") == "0"
+    assert _text(first, "quantity") == "2"
+    assert _text(first, "sumWithoutTax") == "200000.00"
+    assert _text(first, "sumWithTax") == "200000.00"
+    assert _text(first, "turnoverSize") == "200000.00"
+    assert _text(first, "unitPriceWithoutTax") == "100000.00"
 
     second = works[1]
-    assert second.find("sumWithoutTax").text == "50000.10"
-    assert second.find("unitPriceWithoutTax").text == "50000.10"
+    assert _text(second, "sumWithoutTax") == "50000.10"
+    assert _text(second, "unitPriceWithoutTax") == "50000.10"
