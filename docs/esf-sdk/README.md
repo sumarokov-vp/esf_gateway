@@ -88,6 +88,40 @@ AwpActionInfo(
 Ответ: `{ "status": 200, "message": "OK", "xml": "<awp>...<Signature/>...</awp>" }`.
 Текущая реализация `NcanodeSigner` этому контракту соответствует (todo 021 закрыт).
 
+## Аутентификация и отправка (полный поток, из «Документация по API АВР.pdf»)
+
+Все операции АВР используют `sessionId` (наследуют `AbstractSessionAwareRequest`).
+Сессия выдаётся отдельным сервисом.
+
+### SessionService — `…/esf-web/ws/api1/SessionService`
+
+| Метод | Запрос → Ответ |
+|---|---|
+| `createSession` | `CreateSessionRequest` → `CreateSessionResponse{sessionId}` |
+| `closeSession` | `CloseSessionRequest{sessionId}` → `CloseSessionResponse` |
+| `currentSessionStatus` | `{sessionId}` → `{status}` |
+
+`CreateSessionRequest`:
+- `tin` (String, **обяз.**) — БИН предприятия, от имени которого действует пользователь;
+- `x509Certificate` (String, **обяз.**) — PEM (Base64) X.509 сертификата НУЦ РК для
+  аутентификации/авторизации (открытая часть ключа ЭЦП);
+- `projectCode` (Long, опц.), `businessProfileType` (опц.), `sourceType` (опц. — для ERP
+  есть значения `ERP_1C`/`ERP_SAP`/`OTHER`).
+
+### Поток выписки акта
+
+1. `createSession(tin, x509Certificate)` → `sessionId`. (Аутентификация — ключом ЭЦП ГОСТ-2015.)
+2. Сформировать `awpBody` (XML по `AwpV1.xsd`) → **подписать через NCANode** (`/xml/sign`).
+3. `uploadAwp(awpInfoList=[AwpUploadInfo{awpBody=подписанный XML, version=AwpV1,
+   signature, signatureType=COMPANY|OPERATOR, senderSignerName, autoCalculating=false}],
+   x509Certificate, sessionId)` → `UploadAwpResponse` (рег. номер / ошибки валидации).
+4. `queryViewAwp` / `queryAwpStatusById` — опрос статуса; `changeStatus` — смена статуса.
+5. `closeSession(sessionId)`.
+
+> Для шагов 1–3 нужен ключ ЭЦП (подпись `createSession` и `awpBody`) и доступ к контуру.
+> Это и есть содержание задач 017 (живые вызовы) и 018 (реальные коды ошибок), плюс 026
+> (подтверждение namespace-сериализации `awpBody`).
+
 ## Что действительно осталось внешним (нужно от заказчика)
 
 Только **ключ ЭЦП ТОО (ГОСТ-2015, p12) + учётка/доступ к тест-контуру
