@@ -33,5 +33,81 @@ dev = [
 include = ["src"]
 typeCheckingMode = "basic"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.importlinter]
 root_packages = ["esf_gateway"]
+
+# Сгенерированный proto-код (esf_gateway.v1.*) находится вне слоёв Clean Architecture.
+# Transport импортирует его легитимно, поэтому он исключён из анализа во всех контрактах.
+
+[[tool.importlinter.contracts]]
+name = "Слои направлены внутрь: transport -> application -> domain"
+type = "layers"
+layers = [
+    "esf_gateway.transport",
+    "esf_gateway.application",
+    "esf_gateway.domain",
+]
+exhaustive = false
+ignore_imports = [
+    "esf_gateway.transport.** -> esf_gateway.v1.*",
+]
+
+[[tool.importlinter.contracts]]
+name = "domain ничего не импортирует из внешних слоёв"
+type = "forbidden"
+source_modules = ["esf_gateway.domain"]
+forbidden_modules = [
+    "esf_gateway.application",
+    "esf_gateway.infrastructure",
+    "esf_gateway.transport",
+    "esf_gateway.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "application не импортирует реализации и транспорт"
+type = "forbidden"
+source_modules = ["esf_gateway.application"]
+forbidden_modules = [
+    "esf_gateway.infrastructure",
+    "esf_gateway.transport",
+    "esf_gateway.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "infrastructure и transport не зависят друг от друга"
+type = "forbidden"
+source_modules = ["esf_gateway.infrastructure"]
+forbidden_modules = ["esf_gateway.transport"]
+
+[[tool.importlinter.contracts]]
+name = "transport не импортирует infrastructure"
+type = "forbidden"
+source_modules = ["esf_gateway.transport"]
+forbidden_modules = ["esf_gateway.infrastructure"]
+
+[[tool.importlinter.contracts]]
+name = "config читается только из composition root (__main__)"
+type = "forbidden"
+source_modules = [
+    "esf_gateway.domain",
+    "esf_gateway.application",
+    "esf_gateway.infrastructure",
+    "esf_gateway.transport",
+]
+forbidden_modules = ["esf_gateway.config"]
+# transport.grpc.server.build_server принимает Settings параметром — это утечка
+# config в слой transport (см. todo 023). Исключение временное, до устранения утечки.
+ignore_imports = [
+    "esf_gateway.transport.grpc.server -> esf_gateway.config.settings",
+]
+
+[[tool.importlinter.contracts]]
+name = "ncanode и soap независимы"
+type = "independence"
+modules = [
+    "esf_gateway.infrastructure.ncanode",
+    "esf_gateway.infrastructure.soap",
+]

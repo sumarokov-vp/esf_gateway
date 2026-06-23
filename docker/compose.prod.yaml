@@ -1,0 +1,44 @@
+# Prod-окружение: gateway + NCANode на сервере smartist_bpm (/opt/esf_gateway).
+# Порт gateway НЕ публикуется в мир: доступен только внутри docker-сети
+# (для бота — см. задачу 015) и опционально на 127.0.0.1 для отладки на хосте.
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file: ../.env
+    environment:
+      ESF_GATEWAY_ESF_ENVIRONMENT: prod
+      ESF_GATEWAY_NCANODE_BASE_URL: http://ncanode:14579
+    # Только loopback хоста — наружу не торчит. Внутрисетевой доступ из других
+    # сервисов идёт по имени gateway:50051 без публикации порта.
+    ports:
+      - "127.0.0.1:50051:50051"
+    depends_on:
+      - ncanode
+    healthcheck:
+      # grpc_health_probe встроен в runtime-образ (см. docker/Dockerfile),
+      # проверяет стандартный сервис grpc.health.v1.Health на порту gRPC.
+      test: ["CMD", "grpc_health_probe", "-addr=127.0.0.1:50051"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  ncanode:
+    image: malikzh/ncanode
+    expose:
+      - "14579"
+    # TODO (блокер №2): смонтировать каталог/секрет с приватным ключом ЭЦП (.p12/.pfx).
+    # Реальный ключ в образ НЕ зашивается — монтируется с хоста. Путь — плейсхолдер.
+    # volumes:
+    #   - /opt/esf_gateway/keys:/keys:ro
+    restart: unless-stopped
+
+# TODO (задача 015): связка с контейнером бота через внешнюю docker-сеть.
+# Когда сеть будет финализирована, объявить её здесь, например:
+# networks:
+#   default:
+#     name: smartist_net
+#     external: true

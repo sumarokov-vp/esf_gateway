@@ -1,0 +1,25 @@
+# Dev-окружение: gateway + NCANode (общее криптоядро) в одной сети.
+# Порт gateway проброшен на хост для локальной отладки через grpcurl/клиент.
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file: ../.env
+    environment:
+      ESF_GATEWAY_ESF_ENVIRONMENT: test
+      ESF_GATEWAY_NCANODE_BASE_URL: http://ncanode:14579
+      # Локальный прогон без реального ключа ЭЦП: фейковые подписант/ЭСФ-клиент.
+      ESF_GATEWAY_ESF_USE_FAKES: "true"
+    ports:
+      - "50051:50051"
+    depends_on:
+      - ncanode
+    restart: unless-stopped
+
+  ncanode:
+    image: malikzh/ncanode
+    # NCANode слушает 14579 внутри сети; наружу пробрасывать не обязательно.
+    expose:
+      - "14579"
+    restart: unless-stopped

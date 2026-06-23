@@ -7,6 +7,7 @@ todos/
 # Секреты и окружение
 .env
 .env.*
+!.env.example
 *.key
 *.pem
 *.p12
