@@ -10,7 +10,7 @@ from esf_gateway.application.issue_avr.issue_avr import IssueAvr
 from esf_gateway.application.issue_avr.protocols.i_avr_signer import AvrSigner
 from esf_gateway.application.issue_avr.protocols.i_esf_client import EsfClient
 from esf_gateway.config.settings import Settings
-from esf_gateway.infrastructure.mapping.stub_avr_xml_mapper import StubAvrXmlMapper
+from esf_gateway.infrastructure.mapping.avr_xml_mapper import AvrXmlMapper
 from esf_gateway.infrastructure.ncanode.fake_signer import FakeSigner
 from esf_gateway.infrastructure.ncanode.ncanode_signer import NcanodeSigner
 from esf_gateway.infrastructure.soap.esf_soap_client import EsfSoapClient
@@ -43,7 +43,7 @@ def main() -> None:
         wsdl_url = settings.esf_wsdl_url or ""
         esf = EsfSoapClient(wsdl_url, settings.esf_timeout_seconds)
 
-    mapper = StubAvrXmlMapper()
+    mapper = AvrXmlMapper()
     issue = IssueAvr(mapper, signer, esf)
     get_status = GetAvrStatus(esf)
     change = ChangeAvrStatus(esf)

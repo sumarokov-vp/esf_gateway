@@ -14,10 +14,12 @@ def test_issue_avr_wires_graph_end_to_end() -> None:
     issue = IssueAvr(StubAvrXmlMapper(), FakeSigner(), FakeEsfClient())
 
     document = AvrDocument(
-        supplier=Party(bin_iin="111111111111", name="ТОО Поставщик"),
-        customer=Party(bin_iin="222222222222", name="ТОО Заказчик"),
+        number="AVR-2026-001",
+        supplier=Party(tin="111111111111", name="ТОО Поставщик"),
+        customer=Party(tin="222222222222", name="ТОО Заказчик"),
         contract_number="DOG-2026-001",
         act_date=datetime.date(2026, 6, 23),
+        performed_date=datetime.date(2026, 6, 23),
         items=[
             AvrItem(
                 description="Монтажные работы",

@@ -22,6 +22,7 @@ def test_application_use_cases_import() -> None:
 
 def test_infrastructure_fakes_import() -> None:
     importlib.import_module("esf_gateway.infrastructure.mapping.stub_avr_xml_mapper")
+    importlib.import_module("esf_gateway.infrastructure.mapping.avr_xml_mapper")
     importlib.import_module("esf_gateway.infrastructure.ncanode.fake_signer")
     importlib.import_module("esf_gateway.infrastructure.soap.fake_esf_client")
 

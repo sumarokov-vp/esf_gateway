@@ -10,7 +10,14 @@ ACT_DATE_FORMAT = "%d.%m.%Y"
 
 
 def _party_from_proto(party: avr_pb2.Party) -> Party:
-    return Party(bin_iin=party.bin_iin, name=party.name)
+    return Party(
+        tin=party.tin,
+        name=party.name,
+        address=party.address or None,
+        bank=party.bank or None,
+        bik=party.bik or None,
+        iik=party.iik or None,
+    )
 
 
 def _item_from_proto(item: avr_pb2.AvrItem) -> AvrItem:
@@ -25,10 +32,14 @@ def _item_from_proto(item: avr_pb2.AvrItem) -> AvrItem:
 
 def request_to_avr_document(request: avr_pb2.IssueAvrRequest) -> AvrDocument:
     return AvrDocument(
+        number=request.number,
         supplier=_party_from_proto(request.supplier),
         customer=_party_from_proto(request.customer),
         contract_number=request.contract_number,
         act_date=datetime.datetime.strptime(request.act_date, ACT_DATE_FORMAT).date(),
+        performed_date=datetime.datetime.strptime(
+            request.performed_date, ACT_DATE_FORMAT
+        ).date(),
         items=[_item_from_proto(item) for item in request.items],
     )
 

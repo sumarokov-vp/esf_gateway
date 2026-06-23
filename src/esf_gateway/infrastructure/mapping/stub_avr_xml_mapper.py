@@ -20,11 +20,11 @@ class StubAvrXmlMapper:
         root = ET.Element("avr")
 
         supplier_el = ET.SubElement(root, "supplier")
-        ET.SubElement(supplier_el, "bin_iin").text = document.supplier.bin_iin
+        ET.SubElement(supplier_el, "tin").text = document.supplier.tin
         ET.SubElement(supplier_el, "name").text = document.supplier.name
 
         customer_el = ET.SubElement(root, "customer")
-        ET.SubElement(customer_el, "bin_iin").text = document.customer.bin_iin
+        ET.SubElement(customer_el, "tin").text = document.customer.tin
         ET.SubElement(customer_el, "name").text = document.customer.name
 
         ET.SubElement(root, "contract_number").text = document.contract_number

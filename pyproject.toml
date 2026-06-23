@@ -27,6 +27,7 @@ dev = [
     "pyright>=1.1.408",
     "pytest>=8.3",
     "ruff>=0.15.2",
+    "types-lxml>=2026.2.16",
 ]
 
 [tool.pyright]
