@@ -1,0 +1,33 @@
+# Конфиг devops — НИКОГДА не коммитить (локальные доступы к серверам)
+.claude/devops.yaml
+
+# Секреты и окружение
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# uv / venv
+.venv/
+.python-version
+
+# Сгенерированный код из .proto
+src/esf_gateway/**/*_pb2.py
+src/esf_gateway/**/*_pb2.pyi
+src/esf_gateway/**/*_pb2_grpc.py
+
+# Кэши инструментов
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+.mypy_cache/

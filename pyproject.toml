@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["esf_gateway*"]
+
+[project]
+name = "esf-gateway"
+version = "0.1.0"
+description = "gRPC-сервис интеграции с ИС ЭСФ (esf.gov.kz): выписка электронных АВР"
+requires-python = ">=3.12"
+dependencies = [
+    "grpcio>=1.68",
+    "protobuf>=5.28",
+    "zeep>=4.3",
+    "httpx>=0.28",
+    "pydantic-settings>=2.6",
+]
+
+[dependency-groups]
+dev = [
+    "grpcio-tools>=1.68",
+    "import-linter>=2.10",
+    "pyright>=1.1.408",
+    "pytest>=8.3",
+    "ruff>=0.15.2",
+]
+
+[tool.pyright]
+include = ["src"]
+typeCheckingMode = "basic"
+
+[tool.importlinter]
+root_packages = ["esf_gateway"]

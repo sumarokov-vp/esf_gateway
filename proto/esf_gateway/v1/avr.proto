@@ -1,0 +1,60 @@
+// Контракт gRPC-сервиса выписки электронных актов выполненных работ (ЭАВР) в ИС ЭСФ.
+// НАБРОСОК: поля и методы уточняются после получения SDK/XML-схемы АВР от КГД.
+syntax = "proto3";
+
+package esf_gateway.v1;
+
+// Сервис выписки и сопровождения ЭАВР в ИС ЭСФ.
+service AvrService {
+  // Сформировать, подписать и отправить акт в ИС ЭСФ.
+  rpc IssueAvr(IssueAvrRequest) returns (IssueAvrResponse);
+  // Получить текущий статус ранее отправленного акта.
+  rpc GetAvrStatus(GetAvrStatusRequest) returns (GetAvrStatusResponse);
+  // Сменить статус акта (отзыв/отклонение/подтверждение).
+  rpc ChangeAvrStatus(ChangeAvrStatusRequest) returns (ChangeAvrStatusResponse);
+}
+
+// --- Запросы/ответы (черновик) ---
+
+message Party {
+  string bin_iin = 1; // БИН/ИИН участника
+  string name = 2;    // наименование налогоплательщика
+}
+
+message AvrItem {
+  string description = 1; // наименование работ/услуг
+  string unit = 2;        // единица измерения
+  double quantity = 3;
+  double price = 4;
+  double amount = 5;
+}
+
+message IssueAvrRequest {
+  Party supplier = 1;            // исполнитель (поставщик)
+  Party customer = 2;            // заказчик (получатель)
+  string contract_number = 3;
+  string act_date = 4;           // дата акта (ДД.ММ.ГГГГ)
+  repeated AvrItem items = 5;
+}
+
+message IssueAvrResponse {
+  string registration_number = 1; // рег. номер акта в ИС ЭСФ
+  string status = 2;
+}
+
+message GetAvrStatusRequest {
+  string registration_number = 1;
+}
+
+message GetAvrStatusResponse {
+  string status = 1;
+}
+
+message ChangeAvrStatusRequest {
+  string registration_number = 1;
+  string target_status = 2; // целевой статус (отзыв/отклонение/подтверждение)
+}
+
+message ChangeAvrStatusResponse {
+  string status = 1;
+}
