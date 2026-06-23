@@ -13,6 +13,7 @@ description = "gRPC-сервис интеграции с ИС ЭСФ (esf.gov.kz
 requires-python = ">=3.12"
 dependencies = [
     "grpcio>=1.68",
+    "grpcio-health-checking>=1.68",
     "protobuf>=5.28",
     "zeep>=4.3",
     "httpx>=0.28",

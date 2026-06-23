@@ -25,6 +25,8 @@ class Settings(BaseSettings):
 
     ncanode_base_url: str = "http://ncanode:14579"
     ncanode_timeout_seconds: float = 30
+    ncanode_key_b64: str = ""
+    ncanode_key_password: str = ""
 
     grpc_host: str = "0.0.0.0"
     grpc_port: int = 50051
