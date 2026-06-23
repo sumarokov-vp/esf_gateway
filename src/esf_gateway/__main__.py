@@ -27,6 +27,7 @@ def main() -> None:
     http_client: httpx.Client | None
     signer: AvrSigner
     esf: EsfClient
+    soap_client: EsfSoapClient | None = None
     if settings.esf_use_fakes:
         http_client = None
         signer = FakeSigner()
@@ -41,7 +42,18 @@ def main() -> None:
             settings.ncanode_key_password,
         )
         wsdl_url = settings.esf_wsdl_url or ""
-        esf = EsfSoapClient(wsdl_url, settings.esf_timeout_seconds)
+        session_wsdl_url = settings.esf_session_wsdl_url or ""
+        soap_client = EsfSoapClient(
+            wsdl_url,
+            session_wsdl_url,
+            settings.esf_timeout_seconds,
+            settings.esf_tin,
+            settings.esf_x509_certificate,
+            settings.esf_signature_type,
+            settings.esf_sender_signer_name,
+            settings.esf_auto_calculating,
+        )
+        esf = soap_client
 
     mapper = AvrXmlMapper()
     issue = IssueAvr(mapper, signer, esf)
@@ -69,6 +81,8 @@ def main() -> None:
         shutdown_requested.wait()
         server.stop(_SHUTDOWN_GRACE_SECONDS).wait()
     finally:
+        if soap_client is not None:
+            soap_client.close()
         if http_client is not None:
             http_client.close()
 

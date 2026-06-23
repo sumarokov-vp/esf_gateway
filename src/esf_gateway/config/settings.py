@@ -19,9 +19,17 @@ class Settings(BaseSettings):
     esf_environment: Literal["test", "prod"] = "test"
     esf_base_url: str | None = None
     esf_wsdl_url: str | None = None
+    esf_session_wsdl_url: str | None = None
     esf_timeout_seconds: float = 30
     esf_poll_interval_seconds: float = 3
     esf_poll_timeout_seconds: float = 120
+
+    # Идентичность отправителя в ИС ЭСФ (передаётся в createSession/uploadAwp).
+    esf_tin: str = ""
+    esf_x509_certificate: str = ""
+    esf_signature_type: Literal["COMPANY", "OPERATOR"] = "COMPANY"
+    esf_sender_signer_name: str = ""
+    esf_auto_calculating: bool = False
 
     ncanode_base_url: str = "http://ncanode:14579"
     ncanode_timeout_seconds: float = 30
@@ -42,6 +50,12 @@ class Settings(BaseSettings):
             # WSDL АВР подтверждён по публичному SDK/контуру (см. docs/esf-sdk/README.md):
             # /esf-web/ws/api1/AwpWebService?wsdl
             self.esf_wsdl_url = f"{self.esf_base_url}/esf-web/ws/api1/AwpWebService?wsdl"
+        if self.esf_session_wsdl_url is None:
+            # WSDL отдельного сервиса сессий (createSession/closeSession), см.
+            # docs/esf-sdk/README.md: /esf-web/ws/api1/SessionService.
+            self.esf_session_wsdl_url = (
+                f"{self.esf_base_url}/esf-web/ws/api1/SessionService?wsdl"
+            )
         return self
 
     @model_validator(mode="after")
