@@ -21,11 +21,11 @@ WORKDIR /app
 FROM base AS build
 
 # Сначала только манифесты — кэшируется слой с зависимостями.
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml ./
 
 # Полное окружение (с dev-группой) для кодогена.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-install-project
+    uv sync --no-install-project
 
 # Исходники, proto-схемы и скрипт кодогена.
 COPY proto/ ./proto/
@@ -49,16 +49,16 @@ ADD https://github.com/grpc-ecosystem/grpc-health-probe/releases/download/${GRPC
 RUN chmod +x /usr/local/bin/grpc_health_probe
 
 # Манифесты + установка ТОЛЬКО рантайм-зависимостей (без dev-группы).
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --no-install-project
+    uv sync --no-dev --no-install-project
 
 # Исходники (включая сгенерированный код) из стадии сборки.
 COPY --from=build /app/src/ ./src/
 
 # Доустановить сам проект (esf-gateway) в окружение, без dev-группы.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev
+    uv sync --no-dev
 
 # Непривилегированный пользователь.
 RUN useradd --system --create-home appuser \

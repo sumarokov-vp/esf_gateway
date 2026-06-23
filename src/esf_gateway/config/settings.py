@@ -41,3 +41,18 @@ class Settings(BaseSettings):
         if self.esf_wsdl_url is None:
             self.esf_wsdl_url = f"{self.esf_base_url}/eitc-iro-ws/services/SignedDocumentSender?wsdl"
         return self
+
+    @model_validator(mode="after")
+    def _require_signing_key_in_real_mode(self) -> "Settings":
+        # Fail-fast: в боевом режиме (esf_use_fakes=False) подпись делается реальным
+        # ключом ЭЦП через NCANode. Без ключа сервис всё равно нерабочий — лучше упасть
+        # на старте с понятной ошибкой, чем в рантайме при первом запросе (см. todo 022).
+        if not self.esf_use_fakes and (
+            not self.ncanode_key_b64 or not self.ncanode_key_password
+        ):
+            raise ValueError(
+                "В боевом режиме (ESF_GATEWAY_ESF_USE_FAKES=false) обязательны "
+                "ESF_GATEWAY_NCANODE_KEY_B64 и ESF_GATEWAY_NCANODE_KEY_PASSWORD. "
+                "Для локального прогона без ключа выставьте ESF_GATEWAY_ESF_USE_FAKES=true."
+            )
+        return self
