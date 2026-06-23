@@ -98,11 +98,6 @@ source_modules = [
     "esf_gateway.transport",
 ]
 forbidden_modules = ["esf_gateway.config"]
-# transport.grpc.server.build_server принимает Settings параметром — это утечка
-# config в слой transport (см. todo 023). Исключение временное, до устранения утечки.
-ignore_imports = [
-    "esf_gateway.transport.grpc.server -> esf_gateway.config.settings",
-]
 
 [[tool.importlinter.contracts]]
 name = "ncanode и soap независимы"

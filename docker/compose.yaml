@@ -1,5 +1,6 @@
 # Dev-окружение: gateway + NCANode (общее криптоядро) в одной сети.
 # Порт gateway проброшен на хост для локальной отладки через grpcurl/клиент.
+name: esf_gateway
 services:
   gateway:
     build:

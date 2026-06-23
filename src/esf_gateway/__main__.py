@@ -49,7 +49,12 @@ def main() -> None:
     change = ChangeAvrStatus(esf)
     servicer = AvrServicer(issue, get_status, change)
 
-    server = build_server(servicer, settings)
+    server = build_server(
+        servicer,
+        settings.grpc_host,
+        settings.grpc_port,
+        settings.grpc_max_workers,
+    )
 
     shutdown_requested = threading.Event()
 

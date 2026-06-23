@@ -1,6 +1,7 @@
 # Prod-окружение: gateway + NCANode на сервере smartist_bpm (/opt/esf_gateway).
 # Порт gateway НЕ публикуется в мир: доступен только внутри docker-сети
 # (для бота — см. задачу 015) и опционально на 127.0.0.1 для отладки на хосте.
+name: esf_gateway
 services:
   gateway:
     build:
