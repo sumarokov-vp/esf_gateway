@@ -1,6 +1,14 @@
 .agent-branch
-# Локальный тулинг агента и devops-конфиг — не коммитить (локальные пути, доступы, инфра)
-.claude/
+# Скиллы проекта (.claude/skills/, .claude/lib/, config.local.yaml.example) — В GIT:
+# они общие для всех разработчиков. Приватное — точечно ниже.
+# Per-machine конфиг скиллов: у каждого разработчика свой (SSH-алиас, пути к pass).
+.claude/config.local.yaml
+# Legacy: старый проектный конфиг (мигрирован в config.local.yaml).
+.claude/devops.yaml
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+# Процедура ротации ключа ЭЦП — только локально.
+.claude/skills/deploy/dsign-key-rotation.md
 # Внутренние планы разработки
 todos/
 
